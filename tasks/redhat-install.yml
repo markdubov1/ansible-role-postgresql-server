@@ -24,12 +24,23 @@
 
 # required dependencies
 
+# EPEL is only needed for the EL7 dependencies; it is not in the RHEL repos,
+# and EL8+ gets everything from BaseOS/AppStream.
 - name: Install epel-release
   yum:
     name: epel-release
     state: present
     lock_timeout: 180
   become: yes
+  when: ansible_distribution_major_version | int < 8
+
+# EL8+ ships its own postgresql module stream, which hides the PGDG packages.
+- name: Disable the built-in postgresql module stream
+  command: dnf -qy module disable postgresql
+  register: disable_pg_module
+  changed_when: "'Disabling' in disable_pg_module.stdout"
+  become: yes
+  when: ansible_distribution_major_version | int >= 8
 
 - name: Add PostgreSQL repository
   yum_repository:
@@ -42,15 +53,11 @@
 
 - name: yum-clean-metadata
   command: yum clean metadata
-  args:
-    warn: no
   when: add_postgres_repo.changed
   become: yes
 
 - name: upate yum repolist
   command: yum repolist
-  args:
-    warn: no
   changed_when: no
   become: yes
 

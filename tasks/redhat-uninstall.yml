@@ -71,8 +71,6 @@
   
 - name: yum-clean-metadata
   command: yum clean metadata
-  args:
-    warn: no
   when: remove_postgres_repo.changed
   become: yes
 

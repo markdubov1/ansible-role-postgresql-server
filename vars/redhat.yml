@@ -13,9 +13,8 @@ postgresql_packages:
   - "postgresql{{ postgresql_version_terse }}-contrib"
   - "postgresql{{ postgresql_version_terse }}-libs"
 
-postgresql_dependencies:
-  - python-psycopg2
-  - python-pycurl
+# EL7 has Python 2 package names; EL8+ only ships the python3-* ones
+postgresql_dependencies: "{{ ['python-psycopg2', 'python-pycurl'] if ansible_distribution_major_version | int < 8 else ['python3-psycopg2', 'python3-pycurl'] }}"
 # - glibc-common
 # - libselinux-python
 # - ca-certificates
